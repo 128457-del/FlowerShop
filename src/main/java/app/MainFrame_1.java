@@ -8,20 +8,37 @@ package app;
  *
  * @author stily
  */
-public class MainFrame extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame.class.getName());
+public class MainFrame_1 extends javax.swing.JFrame {
+    private final FlowerRepository repo = new FlowerRepository();
+    private final javax.swing.DefaultListModel<Flower> listModel = new javax.swing.DefaultListModel<>();
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MainFrame_1.class.getName());
 
     /**
      * Creates new form MainFrame
      */
-    public MainFrame() {
+    public MainFrame_1() {
         initComponents();
+        
+        getContentPane().setBackground(new java.awt.Color(255, 223, 230));
+        pnlEdit.setBackground(new java.awt.Color(255, 223, 230));
+        
         setLocationRelativeTo(null); 
 
     javax.swing.ImageIcon originalIcon = new javax.swing.ImageIcon(getClass().getResource("/monstera.png"));
     java.awt.Image scaledImage = originalIcon.getImage().getScaledInstance(80, 80, java.awt.Image.SCALE_SMOOTH);
     jLabel1.setIcon(new javax.swing.ImageIcon(scaledImage));
+    lstFlowershop.setModel(listModel);
+        loadFlowers();
+    }
+    private void loadFlowers() {
+        try {
+            listModel.clear();
+            for (Flower f : repo.getAll()) {
+                listModel.addElement(f);
+            }
+        } catch (Exception ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Грешка при зареждане: " + ex.getMessage());
+        }
     }
 
     /**
@@ -49,26 +66,32 @@ public class MainFrame extends javax.swing.JFrame {
         btnAdd = new javax.swing.JButton();
         btnEdit = new javax.swing.JButton();
         btnDelete = new javax.swing.JButton();
-        tblFlowers = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
+        scrlFlowershop = new javax.swing.JScrollPane();
+        lstFlowershop = new javax.swing.JList<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setBackground(new java.awt.Color(255, 204, 204));
 
         lblSearch.setText("Търсене по име");
 
         txtSearch.addActionListener(this::txtSearchActionPerformed);
 
+        btnSearch.setBackground(new java.awt.Color(255, 121, 149));
         btnSearch.setText("Търси");
+        btnSearch.addActionListener(this::btnSearchActionPerformed);
 
+        btnShowAll.setBackground(new java.awt.Color(255, 121, 149));
         btnShowAll.setText("Покажи всички");
+        btnShowAll.addActionListener(this::btnShowAllActionPerformed);
 
         lblName.setText("Име:");
 
         lblCategory.setText("Категория:");
 
-        cmbCategory.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbCategory.setBackground(new java.awt.Color(255, 121, 149));
+        cmbCategory.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Стайни растения", "Градински цветя", "Букети", "Сукуленти" }));
 
         lblPrice.setText("Цена:");
 
@@ -86,7 +109,7 @@ public class MainFrame extends javax.swing.JFrame {
                     .addComponent(lblCategory))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(pnlEditLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(cmbCategory, 0, 76, Short.MAX_VALUE)
+                    .addComponent(cmbCategory, 0, 189, Short.MAX_VALUE)
                     .addComponent(txtCategory)
                     .addComponent(txtPrice)
                     .addComponent(txtQuantity))
@@ -111,27 +134,20 @@ public class MainFrame extends javax.swing.JFrame {
                 .addGroup(pnlEditLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblQuantity)
                     .addComponent(txtQuantity, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(35, Short.MAX_VALUE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
+        btnAdd.setBackground(new java.awt.Color(255, 121, 149));
         btnAdd.setText("Добави");
+        btnAdd.addActionListener(this::btnAddActionPerformed);
 
+        btnEdit.setBackground(new java.awt.Color(255, 121, 149));
         btnEdit.setText("Редактирай");
+        btnEdit.addActionListener(this::btnEditActionPerformed);
 
+        btnDelete.setBackground(new java.awt.Color(255, 121, 149));
         btnDelete.setText("Изтрий");
-
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null},
-                {null, null, null, null}
-            },
-            new String [] {
-                "Title 1", "Title 2", "Title 3", "Title 4"
-            }
-        ));
-        tblFlowers.setViewportView(jTable1);
+        btnDelete.addActionListener(this::btnDeleteActionPerformed);
 
         jLabel1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/monstera.png"))); // NOI18N
 
@@ -139,17 +155,17 @@ public class MainFrame extends javax.swing.JFrame {
         jLabel2.setForeground(new java.awt.Color(51, 102, 0));
         jLabel2.setText("FlowerShop");
 
+        lstFlowershop.addListSelectionListener(this::lstFlowershopValueChanged);
+        scrlFlowershop.setViewportView(lstFlowershop);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGap(11, 11, 11)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(19, 19, 19)
-                        .addComponent(tblFlowers, javax.swing.GroupLayout.PREFERRED_SIZE, 382, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(11, 11, 11)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
                             .addComponent(lblSearch, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
@@ -163,51 +179,50 @@ public class MainFrame extends javax.swing.JFrame {
                                 .addComponent(btnShowAll))
                             .addGroup(layout.createSequentialGroup()
                                 .addGap(34, 34, 34)
-                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                                .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, 208, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                    .addComponent(scrlFlowershop))
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(191, 191, 191)
-                        .addComponent(pnlEdit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(13, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGap(76, 76, 76)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 99, Short.MAX_VALUE)
                         .addComponent(btnAdd)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnEdit)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnDelete)
-                        .addContainerGap())))
+                        .addContainerGap())
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(80, 80, 80)
+                        .addComponent(pnlEdit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pnlEdit, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(pnlEdit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 42, Short.MAX_VALUE)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnSearch)
+                            .addComponent(btnShowAll)
+                            .addComponent(lblSearch)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(30, 30, 30)
+                        .addComponent(jLabel2)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(scrlFlowershop, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(55, 55, 55))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(btnAdd)
                             .addComponent(btnEdit)
                             .addComponent(btnDelete))
-                        .addGap(24, 24, 24))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 30, Short.MAX_VALUE)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                    .addComponent(txtSearch, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(btnSearch)
-                                    .addComponent(btnShowAll)
-                                    .addComponent(lblSearch))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(tblFlowers, javax.swing.GroupLayout.PREFERRED_SIZE, 264, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(30, 30, 30)
-                                .addComponent(jLabel2)
-                                .addGap(0, 0, Short.MAX_VALUE)))
-                        .addGap(37, 37, 37))))
+                        .addGap(24, 24, 24))))
         );
 
         pack();
@@ -216,6 +231,67 @@ public class MainFrame extends javax.swing.JFrame {
     private void txtSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSearchActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtSearchActionPerformed
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+       try {
+            String name = txtCategory.getText().trim();
+            String category = cmbCategory.getSelectedItem().toString();
+            double price = Double.parseDouble(txtPrice.getText().trim());
+            int quantity = Integer.parseInt(txtQuantity.getText().trim());
+
+            if (name.isEmpty()) {
+                javax.swing.JOptionPane.showMessageDialog(this, "Въведете име на цветето!");
+                return;
+            }
+
+            repo.insert(new Flower(0, name, category, price, quantity));
+            loadFlowers();
+            txtCategory.setText("");
+            txtPrice.setText("");
+            txtQuantity.setText("");
+        } catch (NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Невалидна цена или количество!");
+        } catch (Exception ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Грешка при добавяне: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+    Flower selected = lstFlowershop.getSelectedValue();
+        if (selected == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Изберете цвете от списъка!");
+            return;
+        }
+        try {
+            String name = txtCategory.getText().trim();
+            String category = cmbCategory.getSelectedItem().toString();
+            double price = Double.parseDouble(txtPrice.getText().trim());
+            int quantity = Integer.parseInt(txtQuantity.getText().trim());
+
+            repo.update(new Flower(selected.getId(), name, category, price, quantity));
+            loadFlowers();
+        } catch (NumberFormatException ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Невалидна цена или количество!");
+        } catch (Exception ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Грешка при редакция: " + ex.getMessage());
+        }
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+
+    }//GEN-LAST:event_btnDeleteActionPerformed
+
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
+
+    }//GEN-LAST:event_btnSearchActionPerformed
+
+    private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
+     
+    }//GEN-LAST:event_btnShowAllActionPerformed
+
+    private void lstFlowershopValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_lstFlowershopValueChanged
+
+    }//GEN-LAST:event_lstFlowershopValueChanged
 
     /**
      * @param args the command line arguments
@@ -239,7 +315,7 @@ public class MainFrame extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new MainFrame().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new MainFrame_1().setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -251,14 +327,14 @@ public class MainFrame extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cmbCategory;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
-    private javax.swing.JTable jTable1;
     private javax.swing.JLabel lblCategory;
     private javax.swing.JLabel lblName;
     private javax.swing.JLabel lblPrice;
     private javax.swing.JLabel lblQuantity;
     private javax.swing.JLabel lblSearch;
+    private javax.swing.JList<Flower> lstFlowershop;
     private javax.swing.JPanel pnlEdit;
-    private javax.swing.JScrollPane tblFlowers;
+    private javax.swing.JScrollPane scrlFlowershop;
     private javax.swing.JTextField txtCategory;
     private javax.swing.JTextField txtPrice;
     private javax.swing.JTextField txtQuantity;
