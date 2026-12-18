@@ -278,11 +278,37 @@ public class MainFrame_1 extends javax.swing.JFrame {
     }//GEN-LAST:event_btnEditActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+                                         
+      Flower selected = lstFlowershop.getSelectedValue();
+        if (selected == null) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Изберете цвете за изтриване!");
+            return;
+        }
+        try {
+            repo.delete(selected.getId());
+            loadFlowers();
+            txtCategory.setText("");
+            txtPrice.setText("");
+            txtQuantity.setText("");
+        } catch (Exception ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Грешка при изтриване: " + ex.getMessage());
+        }
+                                          
+
 
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
-
+       try {
+            String keyword = txtSearch.getText().trim();
+            listModel.clear();
+            for (Flower f : repo.searchByName(keyword)) {
+                listModel.addElement(f);
+            }
+        } catch (Exception ex) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Грешка при търсене: " + ex.getMessage());
+        }
+    
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
