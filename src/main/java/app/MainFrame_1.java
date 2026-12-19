@@ -312,11 +312,18 @@ public class MainFrame_1 extends javax.swing.JFrame {
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
-     
+      txtSearch.setText("");
+        loadFlowers();
     }//GEN-LAST:event_btnShowAllActionPerformed
 
     private void lstFlowershopValueChanged(javax.swing.event.ListSelectionEvent evt) {//GEN-FIRST:event_lstFlowershopValueChanged
-
+ Flower selected = lstFlowershop.getSelectedValue();
+        if (selected != null) {
+            txtCategory.setText(selected.getName());
+            cmbCategory.setSelectedItem(selected.getCategory());
+            txtPrice.setText(String.valueOf(selected.getPrice()));
+            txtQuantity.setText(String.valueOf(selected.getQuantity()));
+        }
     }//GEN-LAST:event_lstFlowershopValueChanged
 
     /**
